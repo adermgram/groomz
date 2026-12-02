@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BookingCard, { type BookingRow } from "../../../../components/BookingCard";
 import DateJump from "../../../../components/DateJump";
+import DayPanel from "../../../../components/DayPanel";
 import { allLocations, getDayMap } from "../../../../lib/locations";
 import { admin } from "../../../../lib/supabase-admin";
 import { addDays, berlinDateStr, berlinMinutes, berlinToUtc, weekdayOf } from "../../../../lib/tz";
@@ -154,6 +155,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <span key={l.id}> · <span className="bk-loc-dot" data-loc={l.sort} aria-hidden="true" /> {n}</span>
         ))}
         <span className="ad-sub"> in this {view}</span>
+        {view === "day" && <a className="cal-link" href="#adjust" style={{ marginLeft: ".8rem" }}>⚙ Adjust hours &amp; blocked times ↓</a>}
       </p>
 
       {view === "month" ? (
@@ -168,7 +170,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               <Link
                 key={d}
                 href={href({ view: "day", date: d })}
-                className={"cal-cell" + (d === today ? " today" : "") + (out ? " out" : "") + (open ? "" : " off")}
+                className={"cal-cell" + (d === today ? " today" : "") + (out ? " out" : "") + (open ? "" : " off") + (map.days[d]?.custom ? " custom" : "")}
                 aria-label={`${fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}, ${list.length} bookings`}
               >
                 <span className="cal-dn">{Number(d.slice(8))}</span>
@@ -194,7 +196,17 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     ) : (
                       <b>{fmtDay(d, { weekday: "long", day: "numeric", month: "short" })}</b>
                     )}
-                    {map.days[d]?.open && <Link className="cal-add" href={`/admin?new=${d}#add`} title="Add a booking on this day" aria-label="Add a booking on this day">+</Link>}
+                    <span className="cal-tools-mini">
+                      <Link
+                        className={"cal-add" + (map.days[d]?.custom ? " on" : "")}
+                        href={`${href({ view: "day", date: d })}#adjust`}
+                        title={map.days[d]?.custom ? "This day has custom hours: adjust" : "Adjust this day's hours"}
+                        aria-label="Adjust this day's hours"
+                      >
+                        ⚙
+                      </Link>
+                      {map.days[d]?.open && <Link className="cal-add" href={`/admin?new=${d}#add`} title="Add a booking on this day" aria-label="Add a booking on this day">+</Link>}
+                    </span>
                   </div>
                   {map.days[d]?.open ? (
                     l && <span><i className="bk-loc-dot" data-loc={l.sort} aria-hidden="true" /> {l.address}</span>
@@ -253,12 +265,19 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       <span><b>{b.client_name}</b> · {b.services?.name}</span>
                     </Link>
                   ))}
-                  {map.days[d]?.open && <Link className="ad-btn cal-addrow" href={`/admin?new=${d}#add`}>+ Add booking</Link>}
+                  <div className="ad-btns">
+                    {map.days[d]?.open && <Link className="ad-btn cal-addrow" href={`/admin?new=${d}#add`}>+ Add booking</Link>}
+                    <Link className="ad-btn cal-addrow" href={`${href({ view: "day", date: d })}#adjust`}>⚙ {map.days[d]?.custom ? "Custom hours" : "Adjust hours"}</Link>
+                  </div>
                 </section>
               );
             })}
           </div>
         </>
+      )}
+
+      {view === "day" && (
+        <DayPanel date={date} bookings={((data ?? []) as unknown as BookingRow[]).filter((b) => dateOf(b) === date)} />
       )}
 
       {selected && (

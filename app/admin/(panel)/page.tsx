@@ -28,7 +28,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
     db.from("bookings").select(sel).lt("starts_at", nowIso).order("starts_at", { ascending: false }).limit(RECENT),
     db.from("bookings").select("id", { count: "exact", head: true }).lt("starts_at", nowIso).eq("status", "confirmed"),
     db.from("services").select("id,name").eq("active", true).order("sort"),
-    db.from("bookings").select("id", { count: "exact", head: true }).eq("status", "confirmed").gte("starts_at", dayStart).lt("starts_at", berlinToUtc(addDays(today, 7), 0).toISOString()),
+    db.from("bookings").select("id", { count: "exact", head: true }).eq("status", "confirmed").gte("starts_at", tomorrow).lt("starts_at", berlinToUtc(addDays(today, 8), 0).toISOString()), // the 7 days AFTER today (today has its own card)
     allLocations(),
   ]);
   const rows = (d: unknown) => (d ?? []) as unknown as BookingRow[];
@@ -39,7 +39,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
     <>
       <div className="ad-stats">
         <div className="ad-card ad-stat"><span className="ad-sub">Today</span><b>{todays.filter((x) => x.status !== "cancelled").length}</b></div>
-        <div className="ad-card ad-stat"><span className="ad-sub">Next 7 days</span><b>{week.count ?? 0}</b></div>
+        <div className="ad-card ad-stat"><span className="ad-sub">Next 7 days <small>(after today)</small></span><b>{week.count ?? 0}</b></div>
       </div>
 
       {(unmarked.count ?? 0) > 0 && (

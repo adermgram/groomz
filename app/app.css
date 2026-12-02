@@ -40,6 +40,17 @@
 /* Waitlist form buttons share the same yellow */
 .waitlist-fields .btn-accent, .waitlist-success-close { background: var(--book); border-color: var(--book); color: #060608; }
 .waitlist-fields .btn-accent:hover, .waitlist-success-close:hover { box-shadow: 0 14px 40px rgba(255, 193, 7, .35); }
+/* ---- adjust a day ---- */
+.cal-tools-mini { display: inline-flex; gap: .25rem; }
+.cal-add.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cal-cell.custom::after { content: "⚙"; position: absolute; bottom: .3rem; right: .4rem; font-size: .7rem; color: var(--accent); }
+.day-panel { margin-top: 1.6rem; scroll-margin-top: 1rem; border-top: 2px solid var(--line); padding-top: .4rem; }
+.day-modes { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.day-modes legend { padding: 0; margin-bottom: .4rem; }
+.day-mode { flex-direction: row !important; align-items: center; gap: .6rem !important; font-family: 'Hanken Grotesk', sans-serif !important; font-size: .95rem !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--ink) !important; cursor: pointer; min-height: 2.4rem; }
+.day-mode input { accent-color: var(--accent); width: 1.1rem !important; height: 1.1rem !important; min-height: 0 !important; }
+.day-warn { border: 1px solid #b45309; background: color-mix(in srgb, #b45309 10%, var(--bg-3)); padding: .8rem 1rem; margin: 0 0 .9rem; display: flex; flex-direction: column; gap: .4rem; font-size: .9rem; }
+.day-warn ul { margin: 0; padding-left: 1.1rem; }
 /* ---- admin history ---- */
 .hist-list { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--bg-3); }
 .hist { border-bottom: 1px solid var(--line); }

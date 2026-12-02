@@ -177,6 +177,58 @@ export async function saveLocation(f: FormData) {
   revalidatePath("/admin/hours");
 }
 
+const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Adjust one date's hours. mode: "normal" (weekly schedule) | "custom" (own hours) | "closed". */
+export async function saveDayHours(_: unknown, f: FormData): Promise<{ error?: string; ok?: boolean }> {
+  await requireAdmin();
+  const date = s(f, "date");
+  const mode = s(f, "mode");
+  if (!DATE.test(date)) return { error: "Invalid date." };
+  const db = admin();
+  let error;
+  if (mode === "normal") {
+    ({ error } = await db.from("day_overrides").delete().eq("date", date));
+  } else if (mode === "closed") {
+    ({ error } = await db.from("day_overrides").upsert({ date, is_open: false, open_time: null, close_time: null, break_start: null, break_end: null, reason: s(f, "reason") || null }));
+  } else if (mode === "custom") {
+    const open = s(f, "open"), close = s(f, "close"), bs = s(f, "bs"), be = s(f, "be");
+    if (!HM.test(open) || !HM.test(close)) return { error: "Enter opening and closing times." };
+    if (mins(close) <= mins(open)) return { error: "Closing time must be after opening time." };
+    const hasBreak = !!(bs || be);
+    if (hasBreak && (!HM.test(bs) || !HM.test(be) || mins(be) <= mins(bs) || mins(bs) < mins(open) || mins(be) > mins(close))) {
+      return { error: "The break must be inside opening hours, and end after it starts." };
+    }
+    ({ error } = await db.from("day_overrides").upsert({
+      date, is_open: true, open_time: open, close_time: close,
+      break_start: hasBreak ? bs : null, break_end: hasBreak ? be : null, reason: s(f, "reason") || null,
+    }));
+  } else return { error: "Choose normal, custom or closed." };
+  if (error) return { error: "Could not save (has the database update been run?)." };
+  revalidatePath("/admin/calendar");
+  return { ok: true };
+}
+
+/** Block a time range on one date so nobody can book it. */
+export async function addBlockedTime(_: unknown, f: FormData): Promise<{ error?: string; ok?: boolean }> {
+  await requireAdmin();
+  const date = s(f, "date"), start = s(f, "start"), end = s(f, "end");
+  if (!DATE.test(date) || !HM.test(start) || !HM.test(end)) return { error: "Enter a start and end time." };
+  if (mins(end) <= mins(start)) return { error: "End must be after start." };
+  const { error } = await admin().from("blocked_times").insert({ date, start_time: start, end_time: end, reason: s(f, "reason") || null });
+  if (error) return { error: "Could not save (has the database update been run?)." };
+  revalidatePath("/admin/calendar");
+  return { ok: true };
+}
+
+export async function deleteBlockedTime(f: FormData) {
+  await requireAdmin();
+  await admin().from("blocked_times").delete().eq("id", s(f, "id"));
+  revalidatePath("/admin/calendar");
+}
+
 /** Change the signed-in admin's password (verifies the current one first). */
 export async function changePassword(_: unknown, f: FormData) {
   const email = await requireAdmin();
