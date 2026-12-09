@@ -21,6 +21,15 @@ export function BookHelp() {
   );
 }
 
+/** Small legal footer for the booking pages. */
+export function LegalLinks() {
+  return (
+    <p className="bk-muted bk-legal-links">
+      <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a>
+    </p>
+  );
+}
+
 export function ManageKicker() {
   const { t } = useT();
   return <span className="kicker">{t.yourBooking}</span>;

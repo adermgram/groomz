@@ -129,7 +129,7 @@ export default function BookingFlow({ services, locationSlug }: { services: Serv
           <label className="field"><span className="field-label">{t.phone}</span><input required type="tel" inputMode="tel" minLength={6} pattern={"[0-9+().\\-\\s/]{6,}"} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} autoComplete="tel" /></label>
           <label className="field"><span className="field-label">{t.notes}</span><textarea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder={t.notesPh} /></label>
           {errText && <p className="bk-err" role="alert">{errText}</p>}
-          <p className="bk-muted">{t.consent}</p>
+          <p className="bk-muted">{t.consent} <a href="/datenschutz" target="_blank" rel="noopener" className="bk-link">{t.privacy}</a></p>
           <button type="submit" className="btn-accent btn-accent-full" disabled={busy}>{busy ? t.booking : t.confirm}</button>
         </form>
       )}

@@ -1,4 +1,4 @@
-import { BookHeading, BookHelp } from "./BookText";
+import { BookHeading, BookHelp, LegalLinks } from "./BookText";
 import BookingBar from "./BookingBar";
 import BookingFlow from "./BookingFlow";
 import { admin } from "../lib/supabase-admin";
@@ -16,6 +16,7 @@ export default async function BookPage({ locationSlug }: { locationSlug?: string
       <BookHeading />
       <BookingFlow services={data ?? []} locationSlug={locationSlug} />
       <BookHelp />
+      <LegalLinks />
     </main>
   );
 }

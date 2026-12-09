@@ -28,7 +28,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -69,14 +69,14 @@ img { display: block; }
 .shell { max-width: 72rem; margin: 0 auto; }
 .section { position: relative; padding: clamp(4.5rem, 10vh, 8rem) clamp(1.25rem, 4vw, 3rem); }
 .kicker {
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--accent);
 }
 .h2 {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   letter-spacing: -0.035em;
   margin: 0;
@@ -96,7 +96,7 @@ img { display: block; }
   background: var(--book);
   border: 1.5px solid var(--book);
   color: #060608;
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-weight: 400;
   font-size: 0.85rem;
   letter-spacing: 0.1em;
@@ -115,7 +115,7 @@ img { display: block; }
   background: var(--accent);
   border: 1.5px solid var(--accent);
   color: var(--on-accent);
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.9rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -135,13 +135,13 @@ img { display: block; }
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem clamp(1.25rem, 4vw, 3rem);
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
 }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; }
 .brand:hover { color: inherit; }
 .brand-logo { width: 34px; height: 34px; border-radius: 7px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
 .brand-text {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   font-size: 1.3rem;
   letter-spacing: -0.01em;
@@ -160,7 +160,7 @@ img { display: block; }
   background: var(--bg-3);
   border: 1px solid var(--line);
   color: var(--ink);
-  font-family: 'Hanken Grotesk', sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 0.82rem;
   cursor: pointer;
   transition: border-color 0.2s;
@@ -194,7 +194,7 @@ img { display: block; }
   border-radius: 8px;
   background: transparent;
   color: var(--ink);
-  font-family: 'Hanken Grotesk', sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 0.86rem;
   cursor: pointer;
   transition: background 0.15s;
@@ -256,14 +256,14 @@ img { display: block; }
   gap: 1.5rem;
 }
 .hero-kicker {
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.7rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: #847c6f;
 }
 .hero-wordmark {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   letter-spacing: -0.045em;
   margin: 0;
@@ -303,7 +303,7 @@ img { display: block; }
   display: flex;
   width: max-content;
   animation: marquee 32s linear infinite;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 700;
   font-size: clamp(1rem, 2vw, 1.35rem);
   letter-spacing: -0.01em;
@@ -389,9 +389,9 @@ img { display: block; }
   gap: 0.75rem;
   min-height: 14rem;
 }
-.note-num { font-family: 'Fragment Mono', monospace; font-size: 0.72rem; color: var(--ink-3); }
+.note-num { font-family: var(--font-mono), monospace; font-size: 0.72rem; color: var(--ink-3); }
 .note-title {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 700;
   font-size: 1.3rem;
   letter-spacing: -0.02em;
@@ -406,7 +406,7 @@ img { display: block; }
 .manifesto-quote {
   margin: 0;
   max-width: 50rem;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 600;
   font-size: clamp(1.6rem, 4.2vw, 3.1rem);
   font-style: italic;
@@ -415,7 +415,7 @@ img { display: block; }
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-.manifesto-sign { margin: 0; font-family: 'Fragment Mono', monospace; font-size: 0.85rem; letter-spacing: 0.08em; color: var(--ink-3); }
+.manifesto-sign { margin: 0; font-family: var(--font-mono), monospace; font-size: 0.85rem; letter-spacing: 0.08em; color: var(--ink-3); }
 
 /* ===================== Services ===================== */
 .services-section { border-top: 1px solid var(--line); background: var(--bg-2); }
@@ -470,7 +470,7 @@ img { display: block; }
   position: absolute;
   top: 0.85rem;
   left: 0.85rem;
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   color: #f3efe8;
@@ -482,16 +482,16 @@ img { display: block; }
 .service-body { display: flex; flex-direction: column; gap: 0.4rem; padding: clamp(1.1rem, 2.5vw, 1.5rem); }
 .service-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
 .service-name {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 700;
   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
   letter-spacing: -0.02em;
   color: var(--ink);
   line-height: 1.05;
 }
-.service-arrow { font-family: 'Fragment Mono', monospace; font-size: 1.05rem; color: var(--accent); flex: none; }
+.service-arrow { font-family: var(--font-mono), monospace; font-size: 1.05rem; color: var(--accent); flex: none; }
 .service-desc { font-size: 0.95rem; line-height: 1.5; color: var(--ink-2); }
-.services-note { margin: 0; font-family: 'Fragment Mono', monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--ink-3); }
+.services-note { margin: 0; font-family: var(--font-mono), monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--ink-3); }
 
 /* ===================== Hair profile ===================== */
 .hairprofile-section { overflow: hidden; border-top: 1px solid var(--line); background: var(--bg-2); }
@@ -504,7 +504,7 @@ img { display: block; }
 .hairprofile-copy { display: flex; flex-direction: column; gap: 1.4rem; }
 .hairprofile-body { margin: 0; max-width: 34rem; font-size: 1.05rem; color: var(--ink-2); }
 .hairprofile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: 0.5rem; }
-.hairprofile-note { font-family: 'Fragment Mono', monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--ink-3); }
+.hairprofile-note { font-family: var(--font-mono), monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--ink-3); }
 .hairprofile-media {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -534,7 +534,7 @@ img { display: block; }
   align-items: center;
 }
 .cta-title {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   letter-spacing: -0.04em;
   margin: 0;
@@ -557,7 +557,7 @@ img { display: block; }
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.6rem;
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -567,9 +567,9 @@ img { display: block; }
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .footer-brand { display: inline-flex; align-items: center; gap: 0.65rem; }
 .footer-brand img { width: 40px; height: 40px; border-radius: 8px; }
-.footer-brand span { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--ink-2); }
-.footer-tagline { font-family: 'Fragment Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--ink-3); }
-.footer-ig { font-family: 'Fragment Mono', monospace; font-size: 0.75rem; color: var(--ink-2); }
+.footer-brand span { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--ink-2); }
+.footer-tagline { font-family: var(--font-mono), monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--ink-3); }
+.footer-ig { font-family: var(--font-mono), monospace; font-size: 0.75rem; color: var(--ink-2); }
 .footer-ig:hover { color: var(--accent); }
 
 /* ===================== Waitlist overlay ===================== */
@@ -589,7 +589,7 @@ img { display: block; }
 .waitlist-media-brand { position: absolute; top: 1.5rem; left: 1.5rem; display: flex; align-items: center; gap: 0.6rem; }
 .waitlist-media-brand img { width: 38px; height: 38px; border-radius: 8px; position: static; }
 .waitlist-media-brand span {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   color: #f3efe8;
   font-size: 1.1rem;
@@ -598,7 +598,7 @@ img { display: block; }
 .waitlist-media-tag { position: absolute; left: 1.5rem; bottom: 1.5rem; right: 1.5rem; }
 .waitlist-media-tag p {
   margin: 0;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 600;
   font-style: italic;
   font-size: clamp(1.3rem, 2.5vw, 1.9rem);
@@ -626,7 +626,7 @@ img { display: block; }
   background: transparent;
   border: 1px solid var(--line);
   color: var(--ink-2);
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -640,7 +640,7 @@ img { display: block; }
 .waitlist-form-view[hidden], .waitlist-success-view[hidden] { display: none; }
 .waitlist-intro { display: flex; flex-direction: column; gap: 0.9rem; }
 .waitlist-title {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   letter-spacing: -0.035em;
   margin: 0;
@@ -652,7 +652,7 @@ img { display: block; }
 .waitlist-fields { display: flex; flex-direction: column; gap: 1.3rem; }
 .field { display: flex; flex-direction: column; gap: 0.45rem; }
 .field-label {
-  font-family: 'Fragment Mono', monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -663,13 +663,13 @@ img { display: block; }
   border: 0;
   border-bottom: 1.5px solid var(--line);
   padding: 0.6rem 0.1rem;
-  font-family: 'Hanken Grotesk', sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 1.05rem;
   color: var(--ink);
   outline: none;
 }
 .field input:focus { border-bottom-color: var(--accent); }
-.waitlist-privacy { font-family: 'Fragment Mono', monospace; font-size: 0.66rem; color: var(--ink-3); }
+.waitlist-privacy { font-family: var(--font-mono), monospace; font-size: 0.66rem; color: var(--ink-3); }
 .waitlist-success-view { display: flex; flex-direction: column; gap: 1.2rem; max-width: 30rem; }
 .waitlist-success-close { align-self: flex-start; margin-top: 0.5rem; padding: 0.9rem 1.6rem; font-size: 0.85rem; }
 
@@ -700,5 +700,5 @@ img { display: block; }
 }
 
 /* ===================== Added: Next.js port ===================== */
-.cta-dm { display: inline-block; margin-top: 1.2rem; font-family: 'Fragment Mono', monospace; font-size: .85rem; letter-spacing: .08em; color: var(--ink-2); }
+.cta-dm { display: inline-block; margin-top: 1.2rem; font-family: var(--font-mono), monospace; font-size: .85rem; letter-spacing: .08em; color: var(--ink-2); }
 .nf { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: clamp(1.5rem, 5vw, 4rem); max-width: 44rem; margin: 0 auto; position: relative; z-index: 1; }

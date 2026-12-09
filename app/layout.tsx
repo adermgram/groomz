@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Fragment_Mono, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import "./app.css";
+
+// Fonts are downloaded at build time and served from our own domain (no requests to Google from visitors).
+const fontDisplay = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], axes: ["opsz"], variable: "--font-display", display: "swap" });
+const fontBody = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
+const fontMono = Fragment_Mono({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-mono", display: "swap" });
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://groomzmen.de").replace(/\/+$/, "");
 const TITLE = "GROOMS | Afro & Textured-Hair Barbershop in Berlin";
@@ -47,15 +53,8 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${fontDisplay.variable} ${fontBody.variable} ${fontMono.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=Fragment+Mono&display=swap"
-          rel="stylesheet"
-        />
         <script
           dangerouslySetInnerHTML={{
             __html:

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ManageKicker } from "../../../components/BookText";
+import { LegalLinks, ManageKicker } from "../../../components/BookText";
 import BookingBar from "../../../components/BookingBar";
 import ManageBooking from "../../../components/ManageBooking";
 
@@ -12,6 +12,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
       <BookingBar />
       <ManageKicker />
       <ManageBooking token={token} />
+      <LegalLinks />
     </main>
   );
 }
