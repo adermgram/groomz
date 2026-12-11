@@ -4,7 +4,7 @@ import DateJump from "../../../../components/DateJump";
 import DayPanel from "../../../../components/DayPanel";
 import { allLocations, getDayMap } from "../../../../lib/locations";
 import { admin } from "../../../../lib/supabase-admin";
-import { addDays, berlinDateStr, berlinMinutes, berlinToUtc, weekdayOf } from "../../../../lib/tz";
+import { addDays, berlinDateStr, berlinMinutes, berlinToUtc, toMin, weekdayOf } from "../../../../lib/tz";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +66,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     .lt("starts_at", berlinToUtc(addDays(rangeStart, nDays), 0).toISOString())
     .order("starts_at");
   if (!showCancelled) q = q.neq("status", "cancelled");
-  const [{ data }, map, { data: wh }] = await Promise.all([q, getDayMap(rangeStart, nDays), db.from("working_hours").select("is_open,open_time,close_time")]);
+  const [{ data }, map, { data: wh }, { data: blk }] = await Promise.all([
+    q,
+    getDayMap(rangeStart, nDays),
+    db.from("working_hours").select("is_open,open_time,close_time"),
+    db.from("blocked_times").select("*").gte("date", rangeStart).lt("date", addDays(rangeStart, nDays)).order("start_time"),
+  ]);
+  const blocksOf = (d: string) => (blk ?? []).filter((b) => b.date === d);
 
   const locOfDay = (d: string) => locs.find((l) => l.slug === map.days[d]?.location);
   const dateOf = (b: BookingRow) => berlinDateStr(new Date(b.starts_at));
@@ -155,7 +161,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <span key={l.id}> · <span className="bk-loc-dot" data-loc={l.sort} aria-hidden="true" /> {n}</span>
         ))}
         <span className="ad-sub"> in this {view}</span>
-        {view === "day" && <a className="cal-link" href="#adjust" style={{ marginLeft: ".8rem" }}>⚙ Adjust hours &amp; blocked times ↓</a>}
+        {view === "day" && <a className="cal-link" href="#blocktimes" style={{ marginLeft: ".8rem" }}>⛔ Block time slots / adjust hours ↓</a>}
       </p>
 
       {view === "month" ? (
@@ -199,9 +205,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     <span className="cal-tools-mini">
                       <Link
                         className={"cal-add" + (map.days[d]?.custom ? " on" : "")}
-                        href={`${href({ view: "day", date: d })}#adjust`}
-                        title={map.days[d]?.custom ? "This day has custom hours: adjust" : "Adjust this day's hours"}
-                        aria-label="Adjust this day's hours"
+                        href={`${href({ view: "day", date: d })}#blocktimes`}
+                        title={map.days[d]?.custom ? "This day has changes: block times / adjust hours" : "Block time slots / adjust hours"}
+                        aria-label="Block time slots or adjust this day's hours"
                       >
                         ⚙
                       </Link>
@@ -221,6 +227,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             </div>
             {days.map((d) => (
               <div key={d} className={"cal-col" + (map.days[d]?.open ? "" : " off")} style={{ height }}>
+                {blocksOf(d).map((b) => (
+                  <div key={b.id} className="cal-block" style={{ top: (toMin(b.start_time)! - gStart) * PX, height: (toMin(b.end_time)! - toMin(b.start_time)!) * PX }} title={`Blocked ${b.start_time.slice(0, 5)}–${b.end_time.slice(0, 5)}${b.reason ? `: ${b.reason}` : ""}`}>
+                    <small>⛔ {b.reason || "Blocked"}</small>
+                  </div>
+                ))}
                 {d === today && nowMin >= gStart && nowMin <= gEnd && <div className="cal-now" style={{ top: (nowMin - gStart) * PX }} aria-hidden="true" />}
                 {byDay(d).map((b) => {
                   const s = berlinMinutes(new Date(b.starts_at));
@@ -258,6 +269,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       <span className="cal-closed">Closed</span>
                     )}
                   </div>
+                  {blocksOf(d).map((b) => (
+                    <Link key={b.id} href={`${href({ view: "day", date: d })}#blocktimes`} className="cal-blockrow">
+                      ⛔ {b.start_time.slice(0, 5)}–{b.end_time.slice(0, 5)} blocked{b.reason ? ` · ${b.reason}` : ""}
+                    </Link>
+                  ))}
                   {list.length === 0 && map.days[d]?.open && <p className="ad-sub">No bookings.</p>}
                   {list.map((b) => (
                     <Link key={b.id} href={href({ b: b.id })} className={"cal-row " + b.status + (b.id === sp.b ? " sel" : "")} data-loc={placeOf(b)?.sort}>
@@ -267,7 +283,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   ))}
                   <div className="ad-btns">
                     {map.days[d]?.open && <Link className="ad-btn cal-addrow" href={`/admin?new=${d}#add`}>+ Add booking</Link>}
-                    <Link className="ad-btn cal-addrow" href={`${href({ view: "day", date: d })}#adjust`}>⚙ {map.days[d]?.custom ? "Custom hours" : "Adjust hours"}</Link>
+                    <Link className="ad-btn cal-addrow" href={`${href({ view: "day", date: d })}#blocktimes`}>⛔ Block times / hours{map.days[d]?.custom ? " (changed)" : ""}</Link>
                   </div>
                 </section>
               );

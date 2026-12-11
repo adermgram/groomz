@@ -5,7 +5,8 @@ import { admin } from "../../lib/supabase-admin";
 import { requireAdmin, sessionClient } from "../../lib/supabase-server";
 import { sendCancellation, sendConfirmation } from "../../lib/mail";
 import { allLocations, getLocationForDate } from "../../lib/locations";
-import { berlinDateStr, berlinToUtc } from "../../lib/tz";
+import { addDays, berlinDateStr, berlinToUtc } from "../../lib/tz";
+import { toHM, weeklyDates } from "../../lib/blocks";
 import { baseUrlFrom } from "../../lib/site";
 import { headers } from "next/headers";
 
@@ -221,6 +222,51 @@ export async function addBlockedTime(_: unknown, f: FormData): Promise<{ error?:
   if (error) return { error: "Could not save (has the database update been run?)." };
   revalidatePath("/admin/calendar");
   return { ok: true };
+}
+
+/**
+ * Block several time ranges at once (from the tap-to-block slot picker), optionally repeating the same
+ * weekday every week until a chosen date. Adds only; existing blocks are removed with their own button.
+ */
+export async function addBlockedRanges(_: unknown, f: FormData): Promise<{ error?: string; ok?: boolean; message?: string }> {
+  await requireAdmin();
+  const date = s(f, "date");
+  if (!DATE.test(date)) return { error: "Invalid date." };
+  let ranges: [number, number][];
+  try {
+    ranges = JSON.parse(s(f, "ranges"));
+  } catch {
+    return { error: "Tap the time slots you want to block." };
+  }
+  const valid =
+    Array.isArray(ranges) &&
+    ranges.length > 0 &&
+    ranges.length <= 60 &&
+    ranges.every((r) => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] > r[0] && r[1] <= 1440);
+  if (!valid) return { error: "Tap the time slots you want to block." };
+
+  const until = s(f, "until");
+  const dates = [date];
+  if (until) {
+    if (!DATE.test(until) || until <= date) return { error: "The repeat end date must be after this day." };
+    if (until > addDays(date, 364)) return { error: "Repeat for at most one year." };
+    dates.push(...weeklyDates(date, until));
+  }
+
+  const db = admin();
+  const reason = s(f, "reason").slice(0, 80) || null;
+  const { data: existing } = await db.from("blocked_times").select("date,start_time,end_time").in("date", dates);
+  const have = new Set((existing ?? []).map((e) => `${e.date}|${e.start_time.slice(0, 5)}|${e.end_time.slice(0, 5)}`));
+  const rows = dates.flatMap((d) =>
+    ranges
+      .map(([a, b]) => ({ date: d, start_time: toHM(a), end_time: toHM(b), reason }))
+      .filter((r) => !have.has(`${r.date}|${r.start_time}|${r.end_time}`)),
+  );
+  if (rows.length === 0) return { ok: true, message: "Those times were already blocked." };
+  const { error } = await db.from("blocked_times").insert(rows);
+  if (error) return { error: "Could not save (has the database update been run?)." };
+  revalidatePath("/admin/calendar");
+  return { ok: true, message: dates.length > 1 ? `Blocked on ${dates.length} days.` : "Blocked." };
 }
 
 export async function deleteBlockedTime(f: FormData) {

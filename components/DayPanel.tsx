@@ -5,6 +5,7 @@ import { admin } from "../lib/supabase-admin";
 import { berlinMinutes, toMin, weekdayOf } from "../lib/tz";
 import type { BookingRow } from "./BookingCard";
 import { BlockForm, DayHoursForm } from "./DayAdjust";
+import SlotBlocker from "./SlotBlocker";
 import SubmitButton from "./SubmitButton";
 
 const hm = (m: number | null) => (m == null ? "" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
@@ -14,13 +15,21 @@ const long = (d: string) =>
 /** "Adjust this day": custom hours / closed / blocked times / location, for one date. */
 export default async function DayPanel({ date, bookings }: { date: string; bookings: BookingRow[] }) {
   const db = admin();
-  const [rules, locs, { data: wh }, { data: lo }] = await Promise.all([
+  const [rules, locs, { data: wh }, { data: lo }, { data: st }] = await Promise.all([
     getDayRules(date),
     allLocations(),
     db.from("working_hours").select("*").eq("weekday", weekdayOf(date)).maybeSingle(),
     db.from("location_overrides").select("location_id").eq("date", date).maybeSingle(),
+    db.from("settings").select("slot_interval_min").eq("id", 1).maybeSingle(),
   ]);
   if (!rules) return null;
+
+  // Tap-to-block grid: at least 30-minute tiles (finer ranges can be typed in "Custom range").
+  const chipStep = Math.max(30, st?.slot_interval_min ?? 30);
+  const busy = bookings
+    .filter((b) => b.status === "confirmed")
+    .map((b) => ({ start: berlinMinutes(new Date(b.starts_at)), end: berlinMinutes(new Date(b.ends_at)) || 24 * 60 }));
+  const weekday = new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
 
   const weeklyLabel = wh?.is_open ? `open ${hm(toMin(wh.open_time))}–${hm(toMin(wh.close_time))}` : "closed";
   const mode = rules.closedByOverride ? "closed" : rules.custom && rules.isOpen ? "custom" : "normal";
@@ -79,6 +88,38 @@ export default async function DayPanel({ date, bookings }: { date: string; booki
         </div>
       )}
 
+      <h3 className="ad-h" id="blocktimes">Block time slots</h3>
+      <SlotBlocker
+        date={date}
+        weekday={weekday}
+        open={rules.open}
+        close={rules.close}
+        step={chipStep}
+        breakRange={rules.breakStart != null && rules.breakEnd != null ? { start: rules.breakStart, end: rules.breakEnd } : null}
+        blocked={rules.blocked.map((b) => ({ start: b.start, end: b.end }))}
+        busy={busy}
+        isOpen={rules.isOpen}
+      />
+
+      <h3 className="ad-h">Blocked on this day</h3>
+      {rules.blocked.length === 0 && <p className="ad-sub">Nothing blocked yet.</p>}
+      {rules.blocked.map((b) => (
+        <div className="ad-card ad-row" key={b.id}>
+          <span>
+            <b>{hm(b.start)}–{hm(b.end)}</b>
+            {b.reason && <span className="ad-sub"> · {b.reason}</span>}
+          </span>
+          <form action={deleteBlockedTime}>
+            <input type="hidden" name="id" value={b.id} />
+            <button className="ad-btn">Unblock</button>
+          </form>
+        </div>
+      ))}
+      <details className="blk-custom">
+        <summary>Need exact minutes? Block a custom range</summary>
+        <BlockForm date={date} />
+      </details>
+
       <DayHoursForm
         date={date}
         initialMode={mode}
@@ -89,22 +130,6 @@ export default async function DayPanel({ date, bookings }: { date: string; booki
         reason={rules.reason ?? ""}
         weeklyLabel={weeklyLabel}
       />
-
-      <h3 className="ad-h">Blocked times</h3>
-      {rules.blocked.length === 0 && <p className="ad-sub">Nothing blocked. Block a range to stop clients booking just that part of the day.</p>}
-      {rules.blocked.map((b) => (
-        <div className="ad-card ad-row" key={b.id}>
-          <span>
-            <b>{hm(b.start)}–{hm(b.end)}</b>
-            {b.reason && <span className="ad-sub"> · {b.reason}</span>}
-          </span>
-          <form action={deleteBlockedTime}>
-            <input type="hidden" name="id" value={b.id} />
-            <button className="ad-btn">Remove</button>
-          </form>
-        </div>
-      ))}
-      <BlockForm date={date} />
 
       {locs.length > 1 && (
         <>
