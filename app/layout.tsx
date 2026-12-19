@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Fragment_Mono, Hanken_Grotesk } from "next/font/google";
+import { siteUrl } from "../lib/site";
 import "./globals.css";
 import "./app.css";
 
@@ -8,7 +9,7 @@ const fontDisplay = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], axes:
 const fontBody = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
 const fontMono = Fragment_Mono({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-mono", display: "swap" });
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://groomzmen.de").replace(/\/+$/, "");
+const SITE = siteUrl(); // always the real domain (never a *.vercel.app address) in canonical/OG/JSON-LD
 const TITLE = "GROOMS | Afro & Textured-Hair Barbershop in Berlin";
 const DESC =
   "GROOMS is a Berlin barbershop specialising in afro and textured hair: fades, lineups, braids, locs and cornrows, backed by real hair-care knowledge. Book online.";

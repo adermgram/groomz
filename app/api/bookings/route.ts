@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       notes,
       location_id: location?.id ?? null,
     })
-    .select("manage_token")
+    .select("id,manage_token")
     .single();
 
   if (error) {
@@ -53,6 +53,7 @@ export async function POST(req: Request) {
 
   await sendConfirmation(
     {
+      id: data.id,
       client_name,
       client_email,
       starts_at: start.toISOString(),

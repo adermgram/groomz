@@ -1,8 +1,9 @@
 import nodemailer from "nodemailer";
-import { fmtDateTime } from "./tz";
+import { berlinDateStr, fmtDateTime } from "./tz";
+import { siteUrl } from "./site";
 import { fullAddress, mapsUrl, type Location } from "./locations-shared";
 
-const DEFAULT_SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://groomzmen.de").replace(/\/$/, "");
+const DEFAULT_SITE = siteUrl; // the real domain, never a temporary *.vercel.app deployment address
 
 function transport() {
   const host = process.env.SMTP_HOST;
@@ -28,6 +29,7 @@ function wrap(title: string, body: string) {
 }
 
 export type MailBooking = {
+  id?: string; // lets the owner's emails link straight to the booking in the admin calendar
   client_name: string;
   client_email: string;
   starts_at: string;
@@ -89,7 +91,13 @@ const details = (b: MailBooking) =>
 const manage = (b: MailBooking, site: string) =>
   `<p><a href="${site}/booking/${b.manage_token}" style="background:#d62b1a;color:#fff;padding:12px 20px;text-decoration:none;display:inline-block">Manage / cancel booking</a></p>`;
 
-/** `site` = public base URL (from the incoming request); falls back to NEXT_PUBLIC_SITE_URL. */
+/** Owner-only button: opens this booking in the admin calendar (the owner manages bookings there). */
+const adminLink = (b: MailBooking, site: string) =>
+  b.id
+    ? `<p><a href="${site}/admin/calendar?view=day&amp;date=${berlinDateStr(new Date(b.starts_at))}&amp;b=${b.id}" style="background:#141216;color:#fff;padding:12px 20px;text-decoration:none;display:inline-block">Open in admin</a></p>`
+    : "";
+
+/** `site` = public base URL for links (the real domain); defaults to it. */
 export async function sendConfirmation(b: MailBooking, rescheduled = false, site = DEFAULT_SITE()) {
   await send(
     b.client_email,
@@ -101,7 +109,7 @@ export async function sendConfirmation(b: MailBooking, rescheduled = false, site
     await send(
       process.env.OWNER_EMAIL,
       `${rescheduled ? "Moved" : "New"} booking: ${b.client_name}`,
-      wrap("Booking", `${details(b)}<p>${esc(b.client_name)} · ${esc(b.client_email)}</p>`),
+      wrap("Booking", `${details(b)}<p>${esc(b.client_name)} · ${esc(b.client_email)}</p>${adminLink(b, site)}`),
     );
   }
 }
@@ -113,7 +121,7 @@ export async function sendCancellation(b: MailBooking, byClient: boolean, site =
     wrap("Booking cancelled", `<p>Hi ${esc(b.client_name)},</p>${details(b)}<p><a href="${site}/book">Book a new time</a></p>`),
   );
   if (byClient && process.env.OWNER_EMAIL) {
-    await send(process.env.OWNER_EMAIL, `Cancelled: ${b.client_name}`, wrap("Cancelled by client", details(b)));
+    await send(process.env.OWNER_EMAIL, `Cancelled: ${b.client_name}`, wrap("Cancelled by client", `${details(b)}<p>${esc(b.client_name)} · ${esc(b.client_email)}</p>${adminLink(b, site)}`));
   }
 }
 

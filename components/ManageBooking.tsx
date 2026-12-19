@@ -19,8 +19,12 @@ export default function ManageBooking({ token }: { token: string }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [failed, setFailed] = useState(false);
+  // Only a real 404 means "no such booking"; a temporary server error must not look like a deleted booking.
   const load = () =>
-    fetch(`/api/bookings/${token}`).then(async (r) => (r.ok ? setB(await r.json()) : setMissing(true)));
+    fetch(`/api/bookings/${token}`)
+      .then(async (r) => (r.ok ? setB(await r.json()) : r.status === 404 ? setMissing(true) : setFailed(true)))
+      .catch(() => setFailed(true));
   useEffect(() => { load(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function act(body: object) {
@@ -35,7 +39,24 @@ export default function ManageBooking({ token }: { token: string }) {
     else setMsg(t.wrong);
   }
 
-  if (missing) return <><h1 className="h2">{t.notFound}</h1><p className="bk-muted">{t.badLink}</p></>;
+  if (missing)
+    return (
+      <div className="bk">
+        <h1 className="h2">{t.notFound}</h1>
+        <p className="bk-muted">{t.badLink}</p>
+        <div className="bk-actions">
+          <a className="btn-accent" href="/book">{t.bookAgain}</a>
+          <a className="bk-ghost" href="https://www.instagram.com/groomz.men/" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    );
+  if (failed)
+    return (
+      <div className="bk">
+        <p className="bk-err" role="alert">{t.wrong}</p>
+        <div className="bk-actions"><button className="btn-accent" onClick={() => location.reload()}>↻</button></div>
+      </div>
+    );
   if (!b) return <p className="bk-muted">{t.loading}</p>;
 
   return (

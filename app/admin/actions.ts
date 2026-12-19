@@ -71,11 +71,11 @@ export async function createManualBooking(_: unknown, f: FormData) {
       client_phone: s(f, "phone") || null,
       location_id: location?.id ?? null,
     })
-    .select("manage_token")
+    .select("id,manage_token")
     .single();
   if (error) return { error: error.code === "23P01" ? "That time overlaps another booking." : "Could not save." };
   if (s(f, "email")) {
-    await sendConfirmation({ client_name: s(f, "name"), client_email: email, starts_at: start.toISOString(), ends_at: end.toISOString(), manage_token: data.manage_token, service_name: svc.name, location }, false, baseUrlFrom(await headers()));
+    await sendConfirmation({ id: data.id, client_name: s(f, "name"), client_email: email, starts_at: start.toISOString(), ends_at: end.toISOString(), manage_token: data.manage_token, service_name: svc.name, location }, false, baseUrlFrom(await headers()));
   }
   revalidatePath("/admin");
   return { ok: true };

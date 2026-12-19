@@ -50,7 +50,7 @@ export async function POST(req: Request, { params }: Ctx) {
   }
   const body = await req.json().catch(() => null);
   const db = admin();
-  const mb = { client_name: b.client_name, client_email: b.client_email, manage_token: b.manage_token, service_name: b.services.name };
+  const mb = { id: b.id as string, client_name: b.client_name, client_email: b.client_email, manage_token: b.manage_token, service_name: b.services.name };
 
   if (body?.action === "cancel") {
     await db.from("bookings").update({ status: "cancelled" }).eq("id", b.id);
